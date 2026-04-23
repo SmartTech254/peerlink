@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { submitFeedback } from '../../services/feedback'
+import { fetchProfileRow } from '../../services/profile'
 import { Container } from '../../components/layout/Container'
 import { Card } from '../../components/ui/Card'
 import { Button } from '../../components/ui/Button'
@@ -18,6 +19,32 @@ export function FeedbackPage() {
   const [err, setErr] = useState<string | null>(null)
   const [ok, setOk] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [peerName, setPeerName] = useState<string | null>(null)
+  const [peerLoading, setPeerLoading] = useState(false)
+
+  useEffect(() => {
+    if (!to) {
+      setPeerName(null)
+      return
+    }
+    let c = true
+    setPeerLoading(true)
+    fetchProfileRow(to)
+      .then((row) => {
+        if (!c) return
+        const name = row?.full_name?.trim() || row?.email?.trim() || null
+        setPeerName(name)
+      })
+      .catch(() => {
+        if (c) setPeerName(null)
+      })
+      .finally(() => {
+        if (c) setPeerLoading(false)
+      })
+    return () => {
+      c = false
+    }
+  }, [to])
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -42,13 +69,38 @@ export function FeedbackPage() {
       <Container>
         <div>
           <div className="text-2xl font-semibold text-slate-900">Leave feedback</div>
-          <p className="text-sm text-slate-600">Rate a peer after a study session. They’ll see the average on their profile.</p>
+          {to ? (
+            <p className="mt-1 text-sm text-slate-600">
+              {peerLoading ? (
+                <span className="text-slate-500">Loading…</span>
+              ) : (
+                <>
+                  You’re rating{' '}
+                  <span className="font-semibold text-slate-900">{peerName ?? 'this peer'}</span>. They’ll see the average rating on
+                  their profile.
+                </>
+              )}
+            </p>
+          ) : (
+            <p className="mt-1 text-sm text-slate-600">
+              Rate someone after a study session. Open <strong>Leave feedback</strong> from their profile or your matches so we know
+              who you mean.
+            </p>
+          )}
         </div>
 
         <Card className="mt-6 max-w-lg overflow-hidden border border-slate-200/80 p-0 shadow-sm">
           <div className="bg-gradient-to-r from-brand-600 to-fuchsia-600 px-5 py-4 text-white">
-            <div className="text-sm font-semibold">How was the session?</div>
-            <div className="mt-1 text-xs text-white/85">1 = poor · 5 = excellent</div>
+            <div className="text-sm font-semibold">
+              {!to
+                ? 'How was the session?'
+                : peerLoading
+                  ? 'How was the session?'
+                  : peerName
+                    ? `How was your session with ${peerName}?`
+                    : 'How was your session with this peer?'}
+            </div>
+            <div className="mt-1 text-xs text-white/85">Tap a star: 1 = poor · 5 = excellent</div>
           </div>
 
           {ok ? (
@@ -77,9 +129,18 @@ export function FeedbackPage() {
                   placeholder="What went well? Anything to improve?"
                 />
               </div>
-              {to ? (
+              {to && session ? (
                 <p className="text-xs text-slate-500">
-                  Session ref: {session || 'none'} · peer id: <code className="rounded bg-slate-100 px-1 py-0.5">{to}</code>
+                  Session reference: <code className="rounded bg-slate-100 px-1 py-0.5">{session}</code>
+                </p>
+              ) : null}
+              {!to ? (
+                <p className="text-sm text-amber-900">
+                  Add <code className="rounded bg-amber-100 px-1">?to=…</code> in the address bar, or go to a peer’s profile and
+                  use <span className="font-medium">Leave feedback</span>.{' '}
+                  <Link to="/matches" className="font-semibold text-brand-700 hover:underline">
+                    Browse matches
+                  </Link>
                 </p>
               ) : null}
               {err ? <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{err}</div> : null}

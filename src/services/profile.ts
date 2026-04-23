@@ -89,6 +89,7 @@ export async function completeOnboarding(input: { bio: string; teachSkills: stri
       `Profile is saved, but session metadata did not update: ${authError.message}. Try refreshing the page.`,
     )
   }
+  await supabase.auth.refreshSession()
   return authRes
 }
 
@@ -167,6 +168,7 @@ export async function updateMySkills(teach: string[], learn: string[]) {
   })
   if (error) throw error
   await setUserSkills(user.id, teach, learn)
+  await supabase.auth.refreshSession()
   return data
 }
 

@@ -124,6 +124,17 @@ export async function sendMessage(conversationId: string, body: string) {
   return data
 }
 
+/** Remove a message you sent. */
+export async function deleteMessage(messageId: string) {
+  const supabase = requireSupabase()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) throw new Error('Not signed in')
+  const { error } = await supabase.from('messages').delete().eq('id', messageId).eq('sender_id', user.id)
+  if (error) throw error
+}
+
 async function getOtherPeerInConversation(conversationId: string, me: string) {
   const supabase = requireSupabase()
   const { data, error } = await supabase
@@ -138,15 +149,21 @@ async function getOtherPeerInConversation(conversationId: string, me: string) {
 
 export function subscribeToMessages(
   conversationId: string,
-  onInsert: (payload: { new: Record<string, unknown> }) => void,
+  onChange: (payload: { new?: Record<string, unknown>; old?: Record<string, unknown> }) => void,
 ) {
   const supabase = requireSupabase()
+  const filter = `conversation_id=eq.${conversationId}`
   return supabase
     .channel(`messages-${conversationId}`)
     .on(
       'postgres_changes',
-      { event: 'INSERT', schema: 'public', table: 'messages', filter: `conversation_id=eq.${conversationId}` },
-      (p) => onInsert(p as { new: Record<string, unknown> }),
+      { event: 'INSERT', schema: 'public', table: 'messages', filter },
+      (p) => onChange(p as { new: Record<string, unknown> }),
+    )
+    .on(
+      'postgres_changes',
+      { event: 'DELETE', schema: 'public', table: 'messages', filter },
+      (p) => onChange(p as { old: Record<string, unknown> }),
     )
     .subscribe()
 }

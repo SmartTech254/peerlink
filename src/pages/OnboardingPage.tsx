@@ -4,7 +4,8 @@ import { AuthCard } from '../components/layout/AuthCard'
 import { Button } from '../components/ui/Button'
 import { Input } from '../components/ui/Input'
 import { Label } from '../components/ui/Label'
-import { completeOnboarding } from '../services/profile'
+import { clearStudentShellAccess } from '../lib/peerlinkShellAccess'
+import { completeOnboarding, fetchProfileRow } from '../services/profile'
 import { useAuth } from '../hooks/useAuth'
 
 function parseTags(raw: string) {
@@ -40,7 +41,19 @@ export function OnboardingPage() {
         teachSkills: parseTags(teach),
         learnSkills: parseTags(learn),
       })
-      nav('/dashboard', { replace: true })
+      if (auth.status === 'signed_in') {
+        let next: string = '/dashboard'
+        try {
+          const row = await fetchProfileRow(auth.user.id)
+          if (row?.is_admin === true) {
+            clearStudentShellAccess()
+            next = '/admin'
+          }
+        } catch {
+          // keep /dashboard
+        }
+        nav(next, { replace: true })
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not save onboarding')
     } finally {

@@ -113,7 +113,10 @@ export function ProfilePage() {
       <Container>
         <div>
           <div className="text-2xl font-semibold text-slate-900">My profile</div>
-          <div className="text-sm text-slate-600">Edits write to auth metadata and to `profiles` + `user_skills` when available.</div>
+          <div className="text-sm text-slate-600">
+            Teach and learn lists are stored in <code className="text-slate-800">user_skills</code> and shown on your public profile, Explore, and
+            matches.
+          </div>
         </div>
 
         {err ? <div className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-800 ring-1 ring-red-100">{err}</div> : null}

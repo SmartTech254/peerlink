@@ -24,3 +24,68 @@ export function filterSkillStats(items: SkillStat[], query: string, category?: s
     return true
   })
 }
+
+export type PeerTeachingSkill = {
+  userId: string
+  fullName: string | null
+  bio: string
+  avatarUrl: string | null
+  skill: string
+}
+
+/** Onboarded peers who list this skill as **teach** (case-insensitive name match). Excludes current user. */
+export async function fetchPeersWhoTeachSkill(skillName: string): Promise<PeerTeachingSkill[]> {
+  const supabase = requireSupabase()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) throw new Error('Not signed in')
+  const raw = skillName.trim()
+  if (!raw) return []
+
+  const { data: rows, error } = await supabase
+    .from('user_skills')
+    .select('user_id, skill')
+    .eq('kind', 'teach')
+    .neq('user_id', user.id)
+  if (error) throw error
+
+  const want = raw.toLowerCase()
+  const matched = (rows ?? []).filter(
+    (r: { user_id: string; skill: string }) => r.skill.trim().toLowerCase() === want,
+  )
+  const ids = [...new Set(matched.map((r) => r.user_id))]
+  if (!ids.length) return []
+
+  const { data: profs, error: pErr } = await supabase
+    .from('profiles')
+    .select('id, full_name, bio, avatar_url, onboarded')
+    .in('id', ids)
+  if (pErr) throw pErr
+
+  const byId = new Map(
+    (profs ?? []).map((p: { id: string; full_name: string | null; bio: string; avatar_url: string | null; onboarded: boolean }) => [
+      p.id,
+      p,
+    ]),
+  )
+
+  const seen = new Set<string>()
+  const out: PeerTeachingSkill[] = []
+  for (const r of matched) {
+    const p = byId.get(r.user_id) as
+      | { id: string; full_name: string | null; bio: string; avatar_url: string | null; onboarded: boolean }
+      | undefined
+    if (!p || !p.onboarded) continue
+    if (seen.has(r.user_id)) continue
+    seen.add(r.user_id)
+    out.push({
+      userId: r.user_id,
+      fullName: p.full_name,
+      bio: p.bio || '',
+      avatarUrl: p.avatar_url,
+      skill: r.skill,
+    })
+  }
+  return out
+}

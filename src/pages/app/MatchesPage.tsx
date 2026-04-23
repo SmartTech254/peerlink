@@ -44,7 +44,13 @@ export function MatchesPage() {
       <Container>
         <div>
           <div className="text-2xl font-semibold text-slate-900">Matches</div>
-          <div className="text-sm text-slate-600">Complementary teach/learn overlap (SQL function).</div>
+          <div className="text-sm text-slate-600">
+          Peers where your <strong>learn</strong> goals overlap their <strong>teach</strong> skills (and the other way around).{' '}
+          <Link to="/profile" className="font-medium text-brand-700 underline">
+            Update your skills
+          </Link>{' '}
+          anytime.
+        </div>
         </div>
 
         {err ? <div className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-800 ring-1 ring-red-100">{err}</div> : null}
@@ -57,6 +63,32 @@ export function MatchesPage() {
                 <div className="min-w-0">
                   <div className="text-sm font-semibold text-slate-900">{m.full_name ?? 'Peer'}</div>
                   <div className="mt-1 text-sm text-slate-600">{m.bio || '—'}</div>
+                  {(m.teach?.length || m.learn?.length) ? (
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {m.teach?.length ? (
+                        <span className="text-[10px] font-medium uppercase tracking-wide text-slate-500">Teach</span>
+                      ) : null}
+                      {m.teach?.map((t) => (
+                        <span
+                          key={`t-${t}`}
+                          className="rounded-full border border-slate-200 bg-white px-2 py-0.5 text-xs text-slate-800"
+                        >
+                          {t}
+                        </span>
+                      ))}
+                      {m.learn?.length ? (
+                        <span className="ml-1 text-[10px] font-medium uppercase tracking-wide text-slate-500">Learn</span>
+                      ) : null}
+                      {m.learn?.map((t) => (
+                        <span
+                          key={`l-${t}`}
+                          className="rounded-full border border-brand-100 bg-brand-50 px-2 py-0.5 text-xs text-brand-900"
+                        >
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+                  ) : null}
                   <div className="mt-2 text-xs text-slate-500">{m.reason}</div>
                 </div>
                 <div className="flex shrink-0 flex-wrap gap-2">

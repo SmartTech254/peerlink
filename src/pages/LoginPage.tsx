@@ -3,8 +3,12 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { AuthShell } from '../components/layout/AuthShell'
 import { Button } from '../components/ui/Button'
 import { Input } from '../components/ui/Input'
+import { PasswordInput } from '../components/ui/PasswordInput'
 import { Label } from '../components/ui/Label'
-import { signInWithEmail } from '../services/auth'
+import { clearStudentShellAccess } from '../lib/peerlinkShellAccess'
+import { formatAuthError, signInWithEmail } from '../services/auth'
+import { fetchProfileRow } from '../services/profile'
+import { requireSupabase, supabaseConfigured } from '../services/supabaseClient'
 
 export function LoginPage() {
   const nav = useNavigate()
@@ -28,9 +32,25 @@ export function LoginPage() {
     setError(null)
     try {
       await signInWithEmail({ email: email.trim(), password })
+      if (supabaseConfigured) {
+        const { data: authData } = await requireSupabase().auth.getUser()
+        const userId = authData.user?.id
+        if (userId) {
+          try {
+            const row = await fetchProfileRow(userId)
+            if (row?.is_admin === true) {
+              clearStudentShellAccess()
+              nav('/admin', { replace: true })
+              return
+            }
+          } catch {
+            // If profile can’t be read, continue with normal post-login route
+          }
+        }
+      }
       nav(from, { replace: true })
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Login failed')
+      setError(formatAuthError(err, 'Login failed'))
     } finally {
       setBusy(false)
     }
@@ -53,9 +73,8 @@ export function LoginPage() {
         </div>
         <div className="space-y-2">
           <Label htmlFor="password">Password</Label>
-          <Input
+          <PasswordInput
             id="password"
-            type="password"
             autoComplete="current-password"
             placeholder="••••••••"
             value={password}

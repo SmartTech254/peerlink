@@ -93,7 +93,7 @@ export function UserPublicPage() {
   }
 
   return (
-    <div className="min-h-[calc(100vh-76px)] bg-[#f6f7fb] py-8">
+    <div className="min-w-0 bg-[#f6f7fb]">
       <Container>
         <div className="text-sm text-slate-500">
           <Link className="font-semibold text-brand-700 hover:underline" to="/matches">
@@ -106,26 +106,37 @@ export function UserPublicPage() {
 
         <Card className="mt-4 border border-slate-200/80 p-0 shadow-sm">
           <div className="bg-gradient-to-br from-slate-900 via-[#1a1035] to-brand-900 px-5 py-6 text-white sm:px-8">
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
-              <div className="flex items-start gap-4">
-                <div className="h-20 w-20 overflow-hidden rounded-2xl border border-white/15 bg-white/10 ring-1 ring-white/20">
+            <div className="flex flex-col gap-6 lg:flex-row lg:items-stretch lg:justify-between">
+              <div className="flex min-w-0 flex-1 items-start gap-4">
+                <div className="h-20 w-20 shrink-0 overflow-hidden rounded-2xl border border-white/15 bg-white/10 ring-1 ring-white/20">
                   {avatar ? <img src={avatar} alt="" className="h-full w-full object-cover" /> : null}
                 </div>
-                <div>
+                <div className="min-w-0 flex-1">
                   <div className="text-lg font-semibold leading-tight">{name}</div>
                   {email ? <div className="mt-1 text-sm text-white/70">{email}</div> : null}
                   <div className="mt-3 text-sm leading-relaxed text-white/90">{bio}</div>
-                  <div className="mt-3 flex flex-wrap items-center gap-2">
-                    <StarRating value={rating.avg} readOnly size="sm" />
-                    <span className="text-sm text-white/80">{starSummary(rating.avg, rating.count)}</span>
+                  <div className="mt-5 w-full max-w-md rounded-2xl border border-white/15 bg-white/[0.08] px-4 py-3.5 ring-1 ring-white/5">
+                    <div className="text-[10px] font-bold uppercase tracking-widest text-white/50">Peer rating</div>
+                    <div className="mt-2 space-y-2">
+                      <div className="flex items-center">
+                        <StarRating
+                          value={rating.avg}
+                          readOnly
+                          size="md"
+                          forDarkBackground
+                          className="!gap-1"
+                        />
+                      </div>
+                      <p className="text-sm leading-snug text-white/90">{starSummary(rating.avg, rating.count)}</p>
+                    </div>
                   </div>
                 </div>
               </div>
-              <div className="flex flex-wrap gap-2 sm:shrink-0 sm:flex-col sm:items-stretch">
-                <Button type="button" onClick={() => void onMessage()} disabled={busy} className="min-w-[8rem] sm:w-full">
+              <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-stretch lg:w-auto lg:min-w-[10rem] lg:shrink-0">
+                <Button type="button" onClick={() => void onMessage()} disabled={busy} className="w-full min-w-0 sm:min-w-[8rem]">
                   {busy ? 'Opening…' : 'Message'}
                 </Button>
-                <Link to={`/feedback?to=${encodeURIComponent(id)}`} className="min-w-[8rem] sm:w-full">
+                <Link to={`/feedback?to=${encodeURIComponent(id)}`} className="w-full min-w-0 sm:min-w-[8rem]">
                   <Button type="button" variant="secondary" className="w-full border-white/20 bg-white/10 text-white hover:bg-white/20">
                     Leave feedback
                   </Button>

@@ -1,9 +1,13 @@
 import { Link } from 'react-router-dom'
 import { Button } from '../ui/Button'
 import { signOut } from '../../services/auth'
+import { useProfile } from '../../hooks/useProfile'
+import { clearStudentShellAccess } from '../../lib/peerlinkShellAccess'
 import type { User } from '@supabase/supabase-js'
 
 export function TopNav({ user }: { user: User | null }) {
+  const { profile, status } = useProfile()
+  const showAdmin = user && status === 'ready' && profile?.is_admin
   return (
     <header
       className="sticky top-0 z-30 overflow-hidden rounded-b-[28px] border-b border-white/10 bg-[#070717]/70 shadow-[0_10px_40px_rgba(0,0,0,0.35)] backdrop-blur"
@@ -50,6 +54,15 @@ export function TopNav({ user }: { user: User | null }) {
                 >
                   Dashboard
                 </Link>
+                {showAdmin ? (
+                  <Link
+                    to="/admin"
+                    onClick={() => clearStudentShellAccess()}
+                    className="rounded-lg border border-amber-400/30 bg-amber-500/15 px-3 py-2 text-sm font-medium text-amber-100 hover:bg-amber-500/25"
+                  >
+                    Admin panel
+                  </Link>
+                ) : null}
                 <Button
                   variant="ghost"
                   className="h-11 rounded-xl bg-white/5 px-5 text-white ring-1 ring-white/10 hover:bg-white/10"

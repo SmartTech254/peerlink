@@ -1,5 +1,20 @@
 import type { Provider, Session, User } from '@supabase/supabase-js'
+import { clearStudentShellAccess } from '../lib/peerlinkShellAccess'
 import { requireSupabase } from './supabaseClient'
+
+/**
+ * User-facing text for failed auth calls. Supabase may say an address is "invalid" when
+ * the project has email domain allowlisting — that is configured in the dashboard, not here.
+ */
+export function formatAuthError(err: unknown, fallback: string) {
+  const msg = err && typeof err === 'object' && 'message' in err && typeof (err as { message: string }).message === 'string'
+    ? (err as { message: string }).message
+    : fallback
+  if (/email address.*is invalid|invalid email/i.test(msg)) {
+    return `${msg} If the address is correct, open the Supabase dashboard → Authentication → Providers → Email and turn off “Only allow specific domains” (or add your domain to the list).`
+  }
+  return msg
+}
 
 /**
  * @returns `session` is null when email confirmation is required before sign-in.
@@ -44,6 +59,7 @@ export async function signInWithProvider(provider: Provider) {
 
 export async function signOut() {
   const supabase = requireSupabase()
+  clearStudentShellAccess()
   const { error } = await supabase.auth.signOut()
   if (error) throw error
 }

@@ -8,7 +8,7 @@ import { supabaseConfigured } from '../../services/supabaseClient'
  * Keeps the original Onboarding page file unmodified.
  */
 export function OnboardingPageWrapper() {
-  const { status, isOnboarded } = useProfile()
+  const { status, isOnboarded, profile } = useProfile()
 
   if (!supabaseConfigured) {
     return <OnboardingPage />
@@ -19,7 +19,7 @@ export function OnboardingPageWrapper() {
   }
 
   if (isOnboarded) {
-    return <Navigate to="/dashboard" replace />
+    return <Navigate to={profile?.is_admin === true ? '/admin' : '/dashboard'} replace />
   }
 
   return <OnboardingPage />

@@ -14,7 +14,7 @@ type Props = {
 export function PlaceholderPage({ title, description, backTo = { label: 'Dashboard', to: '/dashboard' } }: Props) {
   return (
     <div className="py-8">
-      <Container className="max-w-xl">
+      <Container className="mx-auto max-w-xl">
         <div className="text-2xl font-semibold text-slate-900">{title}</div>
         {description ? <p className="mt-2 text-sm text-slate-600">{description}</p> : null}
         <Card className="mt-6 p-6">

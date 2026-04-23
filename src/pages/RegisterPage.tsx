@@ -3,13 +3,9 @@ import { Link, useNavigate } from 'react-router-dom'
 import { AuthShell } from '../components/layout/AuthShell'
 import { Button } from '../components/ui/Button'
 import { Input } from '../components/ui/Input'
+import { PasswordInput } from '../components/ui/PasswordInput'
 import { Label } from '../components/ui/Label'
-import { signUpWithEmail } from '../services/auth'
-
-function looksLikeUniversityEmail(email: string) {
-  const domain = email.split('@')[1]?.toLowerCase() ?? ''
-  return domain.endsWith('.edu') || domain.includes('university') || domain.includes('college')
-}
+import { formatAuthError, signUpWithEmail } from '../services/auth'
 
 export function RegisterPage() {
   const nav = useNavigate()
@@ -25,8 +21,9 @@ export function RegisterPage() {
     setError(null)
     try {
       const cleanedEmail = email.trim()
-      if (!looksLikeUniversityEmail(cleanedEmail)) {
-        throw new Error('Please use a university email (e.g. name@university.edu).')
+      if (!cleanedEmail.includes('@')) {
+        setError('Please enter a valid email address.')
+        return
       }
       const { session } = await signUpWithEmail({ email: cleanedEmail, password, fullName: fullName.trim() })
       if (!session) {
@@ -35,7 +32,7 @@ export function RegisterPage() {
       }
       nav('/onboarding', { replace: true })
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Registration failed')
+      setError(formatAuthError(err, 'Registration failed'))
     } finally {
       setBusy(false)
     }
@@ -60,7 +57,7 @@ export function RegisterPage() {
             id="email"
             type="email"
             autoComplete="email"
-            placeholder="you@university.edu"
+            placeholder="you@example.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
@@ -68,9 +65,8 @@ export function RegisterPage() {
         </div>
         <div className="space-y-2">
           <Label htmlFor="password">Password</Label>
-          <Input
+          <PasswordInput
             id="password"
-            type="password"
             autoComplete="new-password"
             placeholder="At least 8 characters"
             value={password}

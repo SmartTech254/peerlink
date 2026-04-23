@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { filterSkillStats, listSkillStats, type SkillStat } from '../../services/explore'
 import { Container } from '../../components/layout/Container'
 import { Input } from '../../components/ui/Input'
@@ -42,7 +43,9 @@ export function ExplorePage() {
       <Container>
         <div className="flex flex-col gap-1">
           <div className="text-2xl font-semibold text-slate-900">Explore skills</div>
-          <div className="text-sm text-slate-600">Search the campus skill index (from Supabase + RPC).</div>
+          <div className="text-sm text-slate-600">
+            Search skills, then open <strong>Find people teaching this</strong> to message someone who can help.
+          </div>
         </div>
 
         <div className="mt-6 grid gap-3 md:grid-cols-3">
@@ -84,13 +87,21 @@ export function ExplorePage() {
               <div className="h-1 bg-gradient-to-r from-brand-500 via-fuchsia-500 to-cyan-500 opacity-80 transition group-hover:opacity-100" />
               <div className="p-4">
                 <div className="flex items-start justify-between gap-3">
-                  <div>
+                  <div className="min-w-0">
                     <div className="text-sm font-semibold text-slate-900">{s.name}</div>
-                    <div className="mt-1 text-xs text-slate-600">Mentioned in peer profiles and skills</div>
+                    <div className="mt-1 text-xs text-slate-600">Listed by peers as teach or learn</div>
                   </div>
                   <div className="shrink-0 rounded-full bg-brand-50 px-2.5 py-1 text-xs font-bold tabular-nums text-brand-900 ring-1 ring-brand-100">
                     {s.usage_count}×
                   </div>
+                </div>
+                <div className="mt-3">
+                  <Link
+                    to={`/explore/teachers?skill=${encodeURIComponent(s.name)}`}
+                    className="inline-flex w-full items-center justify-center rounded-xl bg-brand-600 px-3 py-2 text-center text-xs font-semibold text-white shadow-sm transition hover:bg-brand-700 sm:text-sm"
+                  >
+                    Find people teaching this
+                  </Link>
                 </div>
               </div>
             </Card>

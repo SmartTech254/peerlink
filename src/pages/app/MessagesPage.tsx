@@ -1,7 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
-import { listConversationsForMe, listMessages, sendMessage, subscribeToMessages, unsubscribeChannel } from '../../services/messages'
+import {
+  deleteMessage,
+  listConversationsForMe,
+  listMessages,
+  sendMessage,
+  subscribeToMessages,
+  unsubscribeChannel,
+} from '../../services/messages'
 import type { ConversationListItem } from '../../services/messages'
 import { Container } from '../../components/layout/Container'
 import { Card } from '../../components/ui/Card'
@@ -14,6 +21,14 @@ function formatMsgTime(iso: string) {
   return d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
 }
 
+function readErr(e: unknown, fallback: string) {
+  if (e instanceof Error) return e.message
+  if (e && typeof e === 'object' && 'message' in e && typeof (e as { message: string }).message === 'string') {
+    return (e as { message: string }).message
+  }
+  return fallback
+}
+
 export function MessagesPage() {
   const auth = useAuth()
   const [sp, setSp] = useSearchParams()
@@ -24,19 +39,30 @@ export function MessagesPage() {
   const [err, setErr] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [sending, setSending] = useState(false)
+  const [deletingId, setDeletingId] = useState<string | null>(null)
   const me = auth.status === 'signed_in' ? auth.user.id : ''
 
   useEffect(() => {
+    if (auth.status === 'loading') return
+    if (auth.status !== 'signed_in') {
+      setLoading(false)
+      setErr(null)
+      setConvs([])
+      return
+    }
     let c = true
     setLoading(true)
+    setErr(null)
     listConversationsForMe()
-      .then((r) => c && setConvs(r))
-      .catch((e) => c && setErr(e instanceof Error ? e.message : 'Could not load chats'))
+      .then((r) => {
+        if (c) setConvs(r)
+      })
+      .catch((e) => c && setErr(readErr(e, 'Could not load chats')))
       .finally(() => c && setLoading(false))
     return () => {
       c = false
     }
-  }, [])
+  }, [auth.status])
 
   useEffect(() => {
     if (!active) {
@@ -46,7 +72,7 @@ export function MessagesPage() {
     let c = true
     listMessages(active)
       .then((m) => c && setMsgs(m))
-      .catch((e) => c && setErr(e instanceof Error ? e.message : 'Could not load messages'))
+      .catch((e) => c && setErr(readErr(e, 'Could not load messages')))
     const ch = subscribeToMessages(active, () => {
       void listMessages(active).then((m) => c && setMsgs(m))
     })
@@ -60,6 +86,21 @@ export function MessagesPage() {
     () => convs.find((x) => x.conversationId === active)?.otherName ?? 'Chat',
     [active, convs],
   )
+
+  async function onDeleteMessage(messageId: string) {
+    if (!active) return
+    if (!window.confirm('Delete this message? The other person will no longer see it.')) return
+    setDeletingId(messageId)
+    setErr(null)
+    try {
+      await deleteMessage(messageId)
+      setMsgs(await listMessages(active))
+    } catch (e) {
+      setErr(readErr(e, 'Could not delete message'))
+    } finally {
+      setDeletingId(null)
+    }
+  }
 
   async function onSend(e: React.FormEvent) {
     e.preventDefault()
@@ -136,7 +177,19 @@ export function MessagesPage() {
                         >
                           {m.body}
                         </div>
-                        <div className="mt-0.5 text-[0.7rem] text-slate-400">{formatMsgTime(m.created_at)}</div>
+                        <div className="mt-0.5 flex items-center gap-2 text-[0.7rem] text-slate-400">
+                          <span>{formatMsgTime(m.created_at)}</span>
+                          {mine ? (
+                            <button
+                              type="button"
+                              className="font-medium text-red-600 hover:underline disabled:opacity-50"
+                              disabled={deletingId === m.id}
+                              onClick={() => void onDeleteMessage(m.id)}
+                            >
+                              {deletingId === m.id ? 'Deleting…' : 'Delete'}
+                            </button>
+                          ) : null}
+                        </div>
                       </div>
                     )
                   })

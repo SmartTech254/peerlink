@@ -37,11 +37,13 @@ export type MatchRow = {
 export type SessionRow = {
   id: string
   host_id: string
-  guest_id: string
+  /** Null for open campus events where anyone can see / RSVP. */
+  guest_id: string | null
   title: string | null
   start_at: string
   status: 'upcoming' | 'completed' | 'cancelled'
   created_at: string
+  is_campus_event: boolean
 }
 
 export type NotificationRow = {

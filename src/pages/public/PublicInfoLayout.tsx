@@ -5,7 +5,7 @@ import { Container } from '../../components/layout/Container'
 export function PublicInfoLayout({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="min-h-screen bg-[#f6f7fb] py-10">
-      <Container className="max-w-2xl">
+      <Container className="mx-auto max-w-2xl px-4 sm:px-6">
         <p className="text-sm text-slate-500">
           <Link className="font-semibold text-brand-700 hover:underline" to="/">
             ← Home

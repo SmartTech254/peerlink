@@ -6,6 +6,7 @@ import { Container } from '../../components/layout/Container'
 import { Card } from '../../components/ui/Card'
 import { Button } from '../../components/ui/Button'
 import { Input } from '../../components/ui/Input'
+import { PasswordInput } from '../../components/ui/PasswordInput'
 import { Label } from '../../components/ui/Label'
 import { Link } from 'react-router-dom'
 
@@ -85,11 +86,23 @@ export function SettingsPage() {
             <form className="mt-3 space-y-3" onSubmit={(e) => void onPassword(e)}>
               <div className="space-y-1">
                 <Label htmlFor="p1">New password</Label>
-                <Input id="p1" type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" required />
+                <PasswordInput
+                  id="p1"
+                  value={pw}
+                  onChange={(e) => setPw(e.target.value)}
+                  autoComplete="new-password"
+                  required
+                />
               </div>
               <div className="space-y-1">
                 <Label htmlFor="p2">Confirm</Label>
-                <Input id="p2" type="password" value={pw2} onChange={(e) => setPw2(e.target.value)} autoComplete="new-password" required />
+                <PasswordInput
+                  id="p2"
+                  value={pw2}
+                  onChange={(e) => setPw2(e.target.value)}
+                  autoComplete="new-password"
+                  required
+                />
               </div>
               <Button className="w-full" type="submit" disabled={busy}>
                 {busy ? 'Saving…' : 'Update password'}
